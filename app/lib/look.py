@@ -190,6 +190,15 @@ PHONE_CSS = {
     "[class*=st-key-kpd_solo] a": ["display:inline-flex", "align-items:center", "min-height:40px"],  # a link on its own line
 }
 
+# Korean screens only (fixes U4-10a): line breaks between words, not inside a word ('얼 / 마나' -> '얼마나' on the next
+# line); a single word longer than its box may still break anywhere instead of running out. Streamlit sets
+# word-break:break-word on its markdown paragraphs itself, so inheriting from the app root is not enough (measured in the
+# browser): the rule is given to the root and every element under it (canvas tables / chart SVG are not CSS text).
+# English screens keep the default breaking.
+KO_CSS = {
+    "[data-testid=stApp],[data-testid=stApp] *": ["word-break:keep-all!important", "overflow-wrap:anywhere!important"],
+}
+
 # line icons, 24 x 24 view box: (tag, attributes)
 ICONS = {
     "calc": [("rect", {"x": 5, "y": 3, "width": 14, "height": 18, "rx": 2}),
@@ -255,9 +264,9 @@ def txt(s) -> str:
     return escape(str(s), quote=False)
 
 
-def css() -> str:
-    """The whole style sheet as one <style> element."""
-    rules = "".join(sel + "{" + ";".join(decls) + "}" for sel, decls in CSS.items())
+def css(lang: str = "en") -> str:
+    """The whole style sheet as one <style> element; lang 'ko' adds the Korean line-break rule (KO_CSS, fixes U4-10a)."""
+    rules = "".join(sel + "{" + ";".join(decls) + "}" for sel, decls in {**CSS, **(KO_CSS if lang == "ko" else {})}.items())
     phone = "".join(sel + "{" + ";".join(decls) + "}" for sel, decls in PHONE_CSS.items())
     return el("style", None, rules + PHONE_MEDIA + "{" + phone + "}")
 

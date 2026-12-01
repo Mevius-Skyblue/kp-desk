@@ -19,7 +19,7 @@ from app.lib import look, ui  # noqa: E402
 
 init_lang()
 st.set_page_config(page_title=t("a_app_title"), page_icon=look.logo(64), layout="wide")  # tab icon = small logo (U3-1 A)
-st.html(look.css())  # U1 style sheet (config/public.yaml fixes U1-1), once per run for every page
+st.html(look.css(current_lang()))  # U1 style sheet (fixes U1-1), once per run for every page; Korean line breaks (U4-10a)
 ui.top_bar()  # as-of date + language switch, top right
 
 PAGES = [  # (file, title key, url path)

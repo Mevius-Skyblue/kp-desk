@@ -54,8 +54,8 @@ if sc is not None:
     ]
 cards.append(look.card(
     look.head(look.icon("file", box=None, size=18, width=2), t("a_g_samples_title")), look.big(t("a_card_samples_value")),
-    look.badges(look.badge(t("a_fmt_pdf"), "pdf"), look.badge(t("a_fmt_xlsx"), "xlsx"), look.badge(t("a_badge_ko"), "lang"),
-                look.badge(t("a_badge_en"), "lang")),
+    look.badges(look.badge(t("a_fmt_pdf"), "pdf"), look.badge(t("a_fmt_xlsx"), "xlsx"), look.badge(t("a_ed_ko"), "lang"),
+                look.badge(t("a_ed_en"), "lang")),  # same KO / EN marks as the ④ sample cards (fixes U4-11a)
     look.note(t("a_g_samples_note"))))
 st.markdown(look.grid(*cards), unsafe_allow_html=True)
 st.caption(t("a_home_scope"))

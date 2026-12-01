@@ -1048,3 +1048,24 @@ def test_u4_tier_order_and_bp_spacing():
     table = json.loads((ROOT / "app" / "i18n_strings.json").read_text(encoding="utf-8"))["strings"]
     tight = [(k, lang) for k, v in table.items() for lang in ("ko", "en") if re.search(r"[0-9}]bp", v[lang])]
     assert tight == []
+
+
+def test_u4_korean_line_break_rule():
+    """U4-10a: the Korean style sheet breaks lines between words (keep-all, long words may still wrap anywhere); English
+    keeps the default breaking; the entry script passes the current language."""
+    from app.lib import look
+
+    ko, en = look.css("ko"), look.css("en")
+    assert "[data-testid=stApp],[data-testid=stApp] *{word-break:keep-all!important;overflow-wrap:anywhere!important}" in ko
+    assert "keep-all!important" not in en  # (the HTML table cells keep their own keep-all, audit A11-2)
+    assert "look.css(current_lang())" in (ROOT / "app" / "Home.py").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("lang", ["ko", "en"])
+def test_u4_sample_language_marks_same_on_home_and_validation(lang, monkeypatch):
+    """U4-11a: the home sample card shows the same KO / EN marks as the ④ sample cards, in both languages."""
+    monkeypatch.setenv("KPD_APP_DATA", str(FIX / "data"))
+    at = run_page(PAGES[0], lang)
+    html = " ".join(m.value for m in at.markdown)
+    marks = re.findall(r'<span class="kpd-b-lang">([^<]*)</span>', html)
+    assert marks == ["KO", "EN"]
