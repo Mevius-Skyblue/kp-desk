@@ -50,7 +50,7 @@ if sc is not None:
                   look.big(t("a_similar")),
                   look.compare([(t("a_bar_base"), t("a_bp", v=v["ho_n0_mae"]), n0 / top, "base"),
                                 (t("a_bar_model"), t("a_bp", v=v["ho_p_mae"]), pm / top, "accent")]),
-                  look.note(t("a_g_ho_note"))),
+                  look.note(t("a_g_ho_note")), look.note(t("a_g_ho_def"))),  # what 'baseline' means (fixes U4b-3)
     ]
 cards.append(look.card(
     look.head(look.icon("file", box=None, size=18, width=2), t("a_g_samples_title")), look.big(t("a_card_samples_value")),

@@ -45,7 +45,7 @@ home_alias = st.Page(_home_alias, title=t("a_nav_home"), url_path="home", visibi
 nav = st.navigation(pages + [home_alias], position="hidden")
 with st.sidebar:
     st.markdown(look.brand(t("a_brand")), unsafe_allow_html=True)  # small logo + app name (fixes U3-1 A)
-    for pg in [home_alias] + pages[1:]:
-        st.page_link(pg, query_params={"lang": current_lang()})
+    for pg in [home_alias] + pages[1:]:  # home gets a house icon in the place of the circled numbers of the pages (U4b-1)
+        st.page_link(pg, query_params={"lang": current_lang()}, icon=look.HOME_ICON if pg is home_alias else None)
 nav.run()
 ui.footer()

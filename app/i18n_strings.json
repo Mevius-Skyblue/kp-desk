@@ -585,6 +585,10 @@
    "ko": "표본 등급 A·S·B·C 중 대표 스프레드가 있는 건만 공개, 건마다 출처 링크",
    "en": "Only tier A, S, B or C deals with a representative spread are published, each with a source link"
   },
+  "a_g_ho_def": {
+   "ko": "기준선 = 같은 유형·등급 비교 사례의 스프레드 중앙값",
+   "en": "Baseline = median spread of comparable deals (same issuer type and rating bucket)"
+  },
   "a_g_ho_note": {
    "ko": "나아지지 않은 결과도 그대로 공개",
    "en": "Published as is, although it did not improve"
@@ -718,7 +722,7 @@
    "en": "③ Fair spread range"
   },
   "a_nav_home": {
-   "ko": "처음",
+   "ko": "홈",
    "en": "Home"
   },
   "a_nav_valid": {

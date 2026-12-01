@@ -57,10 +57,10 @@ def sample_groups(files: list[dict], lang: str) -> None:
         kinds = sorted({f["path"].suffix.lower() for f in fs})
         bdg = "".join(look.badge(t("a_fmt_pdf") if x == ".pdf" else t("a_fmt_xlsx"), x.lstrip(".")) for x in kinds)
         with col.container(key=f"kpd_card_sg_{lang}_{g}"):
-            # title + edition mark on one line (fixes U4-5: the open and the folded edition looked alike), the format
-            # badges on the line below, so a title fits on one line in a quarter-width card (fixes U4-8)
-            st.markdown(look.el("div", {"class": "kpd-gtitle"}, look.txt(t(title_key)), look.badge(t(f"a_ed_{lang}"), "lang"))
-                        + look.badges(bdg), unsafe_allow_html=True)
+            # one title line: title, then the format badges, then the edition mark (fixes U4b-2; U4-5 edition mark kept),
+            # the download buttons below it
+            st.markdown(look.el("div", {"class": "kpd-gtitle"}, look.el("span", {"class": "kpd-gtitle-t"}, look.txt(t(title_key))),
+                                bdg, look.badge(t(f"a_ed_{lang}"), "lang")), unsafe_allow_html=True)
             with st.container(horizontal=True, gap="small"):  # buttons side by side, wrapping on narrow screens
                 for f in fs:
                     st.download_button(button_label(f), data=f["path"].read_bytes(), file_name=f["path"].name,

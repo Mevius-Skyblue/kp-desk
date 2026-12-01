@@ -1069,3 +1069,64 @@ def test_u4_sample_language_marks_same_on_home_and_validation(lang, monkeypatch)
     html = " ".join(m.value for m in at.markdown)
     marks = re.findall(r'<span class="kpd-b-lang">([^<]*)</span>', html)
     assert marks == ["KO", "EN"]
+
+
+# ---------------------------------------------------------------- U4b (config/public.yaml fixes U4b-1~3, 2a)
+
+@pytest.mark.parametrize("lang", ["ko", "en"])
+def test_u4b_menu_home_icon(lang, monkeypatch):
+    """U4b-1: the sidebar Home link reads '홈' / 'Home' and carries the house icon; the four page links keep their circled
+    number and no icon; the style sheet lines the icon up with the numbers (offset and gap measured in the browser)."""
+    from app.i18n import t
+    from app.lib import look
+
+    monkeypatch.setenv("KPD_APP_DATA", str(FIX / "data"))
+    at = run_page(PAGES[0], lang)
+    side = at.sidebar.get("page_link")
+    assert t("a_nav_home", _lang="ko") == "홈" and t("a_nav_home", _lang="en") == "Home"
+    assert side[0].proto.label == t("a_nav_home", _lang=lang) and side[0].proto.icon == look.HOME_ICON == ":material/home:"
+    assert [p.proto.icon for p in side[1:]] == [""] * 4
+    assert [p.proto.label[0] for p in side[1:]] == ["①", "②", "③", "④"]
+    css = look.css(lang)
+    assert "a>span:has(>[data-testid=stIconMaterial]){margin-left:-2px}" in css
+    assert "a:has([data-testid=stIconMaterial]){gap:1.7px}" in css
+
+
+@pytest.mark.parametrize("lang", ["ko", "en"])
+def test_u4b_sample_card_head_one_line(lang, monkeypatch):
+    """U4b-2: every sample card head (open and folded edition) is title, then the format badge(s), then the edition mark,
+    in one element; no separate badge row is left between the head and the buttons."""
+    from app.i18n import t
+
+    monkeypatch.setenv("KPD_APP_DATA", str(FIX / "data"))
+    monkeypatch.setenv("KPD_APP_SAMPLES", str(FIX / "samples"))
+    at = run_page("views/validation.py", lang)
+    html = " ".join(m.value for m in at.markdown)
+    heads = re.findall(r'<div class="kpd-gtitle">(.*?)</div>', html)
+    assert len(heads) == 8
+    other = "en" if lang == "ko" else "ko"
+    for i, h in enumerate(heads):
+        parts = re.findall(r'<span class="(kpd-gtitle-t|kpd-b-pdf|kpd-b-xlsx|kpd-b-lang)">([^<]*)</span>', h)
+        kinds = [k for k, _ in parts]
+        assert kinds[0] == "kpd-gtitle-t" and kinds[-1] == "kpd-b-lang" and len(kinds) >= 3
+        assert set(kinds[1:-1]) <= {"kpd-b-pdf", "kpd-b-xlsx"} and kinds[1:-1]
+        assert parts[-1][1] == t(f"a_ed_{lang if i < 4 else other}")
+    assert '<div class="kpd-badges">' not in html  # the old format-badge row under the title is gone
+    from app.lib import look
+
+    assert "[class*=st-key-kpd_card_sg]{padding:14px}" in look.css(lang)  # U4b-2a: +8px content width
+
+
+@pytest.mark.parametrize("lang", ["ko", "en"])
+def test_u4b_home_baseline_definition(lang, data_env):
+    """U4b-3: the third evidence card (holdout) ends with the baseline definition, as a grey note like the line above it."""
+    from app.i18n import t
+    from app.lib import look
+
+    assert t("a_g_ho_def", _lang="ko") == "기준선 = 같은 유형·등급 비교 사례의 스프레드 중앙값"
+    assert t("a_g_ho_def", _lang="en") == "Baseline = median spread of comparable deals (same issuer type and rating bucket)"
+    at = run_page(PAGES[0], lang)
+    html = " ".join(m.value for m in at.markdown)
+    tail = look.note(t("a_g_ho_note", _lang=lang)) + look.note(t("a_g_ho_def", _lang=lang))
+    assert tail in html
+    assert html.index(t("a_similar", _lang=lang)) < html.index(tail)

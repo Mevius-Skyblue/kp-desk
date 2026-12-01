@@ -19,6 +19,7 @@ PASS_SOFT = "#E3F1EA"
 BASELINE = "#9AA3AF"
 INFO = "#5B6472"
 NOTE_GREY = "#4A5361"  # small grey notes, captions, footer, axis ticks (fixes U4-9: 6.0:1 -> 7.8:1 on white)
+HOME_ICON = ":material/home:"  # Streamlit's own house icon on the sidebar Home link (fixes U4b-1)
 LINE = "#CBD2DC"
 LINE_SOFT = "#DDE2E8"
 # ② chart category colours = chartCategoricalColors of docs/ci/streamlit_config.toml (same order). The chart passes them as
@@ -164,8 +165,18 @@ CSS = {
     ".kpd-brand": ["display:flex", "align-items:center", "gap:8px", "font-size:16px", "font-weight:700", "color:#14181F",
                    "margin:0 0 6px"],
     ".kpd-brand>svg": ["flex:none"],
-    ".kpd-gtitle": ["display:flex", "align-items:center", "gap:8px", "font-weight:700", "font-size:15px",
-                    "margin:0 0 4px"],
+    # sidebar Home link (fixes U4b-1): the house icon (15px box, ink 11 x 12px, starting 2px inside the box) is moved 2px left
+    # so its ink starts where the circled numbers of the other links start (ink 12 x 11px), and the gap is cut so the word
+    # starts where the text after '① ' starts (number + space = 14.7px; measured 2026-12-01, Pretendard 13.125px)
+    "[data-testid=stSidebar] [data-testid=stPageLink] a>span:has(>[data-testid=stIconMaterial])": ["margin-left:-2px"],
+    "[data-testid=stSidebar] [data-testid=stPageLink] a:has([data-testid=stIconMaterial])": ["gap:1.7px"],
+    # ④ sample card head: title, format badges, edition mark on one line; badges wrap below only if a card is too narrow (U4b-2)
+    ".kpd-gtitle": ["display:flex", "flex-wrap:wrap", "align-items:center", "gap:4px", "font-weight:700", "font-size:15px",
+                    "margin:0 0 6px"],
+    # measured at 1440px English (fixes U4b-2a): head content 200px < 'One-page summary [PDF] [EN]' 223px, so the badges in a
+    # card head are smaller (other badges unchanged) and the sample cards get 14px padding instead of 18px (+8px content)
+    ".kpd-gtitle>.kpd-b-pdf,.kpd-gtitle>.kpd-b-xlsx,.kpd-gtitle>.kpd-b-lang": ["font-size:11px", "padding:2px 4px"],
+    "[class*=st-key-kpd_card_sg]": ["padding:14px"],
 }
 
 # phone screens only (fixes U3-1 C): tap targets at least 40px. Streamlit 1.66 draws its fields, buttons, radio / switch
