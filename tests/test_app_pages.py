@@ -1124,7 +1124,7 @@ def test_u4b_home_baseline_definition(lang, data_env):
     from app.lib import look
 
     assert t("a_g_ho_def", _lang="ko") == "기준선 = 같은 유형·등급 비교 사례의 스프레드 중앙값"
-    assert t("a_g_ho_def", _lang="en") == "Baseline = median spread of comparable deals (same issuer type and rating bucket)"
+    assert t("a_g_ho_def", _lang="en") == "Baseline = median of comparable deals"  # U4b-3a
     at = run_page(PAGES[0], lang)
     html = " ".join(m.value for m in at.markdown)
     tail = look.note(t("a_g_ho_note", _lang=lang)) + look.note(t("a_g_ho_def", _lang=lang))

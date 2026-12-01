@@ -587,7 +587,7 @@
   },
   "a_g_ho_def": {
    "ko": "기준선 = 같은 유형·등급 비교 사례의 스프레드 중앙값",
-   "en": "Baseline = median spread of comparable deals (same issuer type and rating bucket)"
+   "en": "Baseline = median of comparable deals"
   },
   "a_g_ho_note": {
    "ko": "나아지지 않은 결과도 그대로 공개",
