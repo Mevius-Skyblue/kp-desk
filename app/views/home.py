@@ -14,11 +14,11 @@ st.title(t("a_home_title"))
 st.markdown(t("a_home_intro"))
 
 # ---------------- page tiles: icon + title + static preview + one line + 'Open' link inside the card
-TILES = [  # (page file, title key = menu title, description key, icon, preview)
-    ("views/calculator.py", "a_nav_calc", "a_tile_calc", "calc", "calc"),
-    ("views/comps.py", "a_nav_comps", "a_tile_comps", "rows", "comps"),
-    ("views/fair_spread.py", "a_nav_fair", "a_tile_fair", "range", "fair"),
-    ("views/validation.py", "a_nav_valid", "a_tile_valid", "check", "valid"),
+TILES = [  # (page file, title key = menu title without its circled number (fixes U4-5), description key, icon, preview)
+    ("views/calculator.py", "a_home_t_calc", "a_tile_calc", "calc", "calc"),
+    ("views/comps.py", "a_home_t_comps", "a_tile_comps", "rows", "comps"),
+    ("views/fair_spread.py", "a_home_t_fair", "a_tile_fair", "range", "fair"),
+    ("views/validation.py", "a_home_t_valid", "a_tile_valid", "check", "valid"),
 ]
 for col, (page, title_key, desc_key, ico, prev) in zip(st.columns(4), TILES):
     with col.container(key=f"kpd_card_tile_{ico}"):

@@ -57,7 +57,10 @@ def sample_groups(files: list[dict], lang: str) -> None:
         kinds = sorted({f["path"].suffix.lower() for f in fs})
         bdg = "".join(look.badge(t("a_fmt_pdf") if x == ".pdf" else t("a_fmt_xlsx"), x.lstrip(".")) for x in kinds)
         with col.container(key=f"kpd_card_sg_{lang}_{g}"):
-            st.markdown(look.el("div", {"class": "kpd-gtitle"}, bdg, look.txt(t(title_key))), unsafe_allow_html=True)
+            # title + edition mark on one line (fixes U4-5: the open and the folded edition looked alike), the format
+            # badges on the line below, so a title fits on one line in a quarter-width card (fixes U4-8)
+            st.markdown(look.el("div", {"class": "kpd-gtitle"}, look.txt(t(title_key)), look.badge(t(f"a_ed_{lang}"), "lang"))
+                        + look.badges(bdg), unsafe_allow_html=True)
             with st.container(horizontal=True, gap="small"):  # buttons side by side, wrapping on narrow screens
                 for f in fs:
                     st.download_button(button_label(f), data=f["path"].read_bytes(), file_name=f["path"].name,
@@ -73,6 +76,12 @@ def count_pair(text: str) -> tuple[int, int]:
     """'90/90' -> (90, 90) (report cell of the demo-book audit)."""
     a, b = text.replace(" ", "").split("/")
     return int(a), int(b)
+
+
+def pdf_text(cell: str) -> str:
+    """'6/6' (report cell) -> 'all 6 one-page summary PDFs fit on one page' (fixes U4-3); otherwise the cell as is."""
+    ok, n = count_pair(cell)
+    return t("a_val_pdf_all", n=n) if ok == n else t("a_val_pdf_some", v=cell)
 
 
 st.title(t("a_val_title"))
@@ -103,7 +112,7 @@ try:
                   look.big(t("a_g_match", n=f"{cells - cell_bad:,}", total=f"{cells:,}")),
                   look.bar((cells - cell_bad) / cells, bar_kind(cell_bad == 0)),
                   look.note(t("a_val_out_body", files=v(sc, "r3_mc_files"), cells=v(sc, "r3_mi_cells"),
-                              mismatch=v(sc, "r3_mismatch"), pdf=v(sc, "r3_pdf_1p")), cls="kpd-text"),
+                              mismatch=v(sc, "r3_mismatch"), pdf=pdf_text(v(sc, "r3_pdf_1p"))), cls="kpd-text"),
                   more("a_anchor_out")),
         look.card(look.head(look.icon("info", look.INFO, box=None, width=2.2, label=t("a_ico_info")), t("a_vc_fair"),
                             strong=True),

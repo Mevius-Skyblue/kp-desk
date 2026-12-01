@@ -15,6 +15,30 @@ from src.bond.pricing import CONVENTIONS
 
 MIN_D, MAX_D = date(1990, 1, 1), date(2100, 12, 31)
 ROW_PX = 35  # st.dataframe row height: the results table is sized to its rows, so it never scrolls inside (fixes U2-1 A)
+MAX_X_TICKS = 8  # cash-flow chart: at most this many date ticks (fixes U4-9)
+
+
+def curve_tenor_label(years) -> str:
+    """Curve table tenor name from tenor_years (fixes U4-8): months below one year ('1.5개월' / '1.5 Mo'), else years.
+    The snapshot's own tenor text (US Treasury column names such as '1.5 Month') is left unchanged in curve.csv."""
+    if years is None or pd.isna(years):
+        return t("a_na")
+    y = float(years)
+    if y < 1.0:
+        return t("a_curve_mo", n=f"{round(y * 12, 2):g}")
+    return t("a_curve_yr", n=f"{round(y, 2):g}")
+
+
+def x_ticks(flows: list[dict]) -> list:
+    """Cash-flow chart date ticks (fixes U4-9): the payment dates on the maturity's month and day (one per year), thinned
+    to every 2nd / 5th / 10th ... year so there are at most MAX_X_TICKS; the maturity date is always a tick. Before U4
+    Vega-Lite drew a tick every quarter, and the semi-annual bars sat between the ticks."""
+    last = flows[-1]["date"]
+    yearly = [f["date"] for f in flows if (f["date"].month, f["date"].day) == (last.month, last.day)]
+    step = next(s for s in (1, 2, 5, 10, 20, 50, 100) if len(yearly) <= MAX_X_TICKS * s)
+    picked = yearly[::-1][::step][::-1]  # counted back from maturity
+    return [alt.DateTime(year=d.year, month=d.month, date=d.day, utc=True) for d in picked]
+
 
 st.title(t("a_calc_title"))
 st.markdown(t("a_calc_intro"))
@@ -129,7 +153,8 @@ fig = (
     alt.Chart(bars)
     .mark_bar(size=max(2, min(20, int(260 / max(len(flows), 1)))))  # 30y semi-annual: 4px, fits a 390px phone (A12-R3)
     .encode(
-        x=alt.X("d:T", title=t("a_cf_date"), scale=alt.Scale(type="utc", domain=x_domain), axis=alt.Axis(format="%Y-%m")),
+        x=alt.X("d:T", title=t("a_cf_date"), scale=alt.Scale(type="utc", domain=x_domain),
+                axis=alt.Axis(format="%Y-%m", values=x_ticks(flows), labelOverlap=True)),
         y=alt.Y("v:Q", title=t("a_cf_amount"), stack="zero"),
         color=alt.Color("part:N", legend=None, scale=alt.Scale(domain=[lab_c, lab_p], range=[look.ACCENT, look.PRINCIPAL])),
         order=alt.Order("o:Q"),
@@ -144,6 +169,8 @@ st.markdown(look.legend(t("a_cf_legend"), shown), unsafe_allow_html=True)
 st.caption(t("a_cf_note"))
 if curve_df is not None:
     with st.expander(t("a_calc_curve_show")):
-        st.dataframe(pd.DataFrame({t("a_curve_tenor"): curve_df["tenor"].fillna(t("a_na")).tolist(),
+        # every row visible, no inner scroll (fixes U4-8: the 7-30 year rows were hidden); tenor names from the language
+        st.dataframe(pd.DataFrame({t("a_curve_tenor"): [curve_tenor_label(y) for y in curve_df["tenor_years"]],
                                    t("a_curve_years"): ui.text_col(curve_df["tenor_years"], ui.DEC["years"]),
-                                   t("a_curve_yield"): ui.text_col(curve_df["yield_pct"], ui.DEC["pct"])}), hide_index=True)
+                                   t("a_curve_yield"): ui.text_col(curve_df["yield_pct"], ui.DEC["pct"])}), hide_index=True,
+                     row_height=ROW_PX, height=(len(curve_df) + 1) * ROW_PX + 3)

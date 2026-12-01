@@ -7,6 +7,8 @@ rule, ui.source_kind / ui.source_label) right after the issuer; less used column
 
 from datetime import date
 
+import math
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -14,7 +16,10 @@ import streamlit as st
 from app.i18n import current_lang, t, t_or
 from app.lib import data as D
 from app.lib import look, ui
-from app.lib.keys import BUCKETS, NATURE_DEFAULT, NATURES, TIER_DEFAULT, TIER_ORDER
+from app.lib.keys import BUCKETS, ISSUER_TYPES, NATURE_DEFAULT, NATURES, TIER_DEFAULT, TIER_ORDER
+
+X_MIN_YEARS = 5  # smallest x-axis end of the chart (fixes U4-4)
+ISSUER_COL_PX = 250  # issuer column width: "The Export-Import Bank of Korea" fits at 1440px (fixes U4-5)
 
 
 def tenor_bucket(x) -> str:
@@ -25,6 +30,20 @@ def tenor_bucket(x) -> str:
         if lo < float(x) <= hi or (lo == 0.0 and float(x) <= hi):
             return k
     return "a_tb_na"
+
+
+def x_axis_end(tenors) -> int:
+    """x-axis end of the chart for the deals now shown (fixes U4-4): the longest tenor rounded up to a whole year, plus
+    one year, at least X_MIN_YEARS. Before U4 the axis was fixed at 0-30 years, although most deals are 10 years or less."""
+    vals = [float(x) for x in tenors if x is not None and not pd.isna(x)]
+    return max(X_MIN_YEARS, math.ceil(max(vals)) + 1) if vals else X_MIN_YEARS
+
+
+def type_colors(present_codes) -> dict:
+    """Issuer-type code -> chart colour, fixed by the code's place in keys.ISSUER_TYPES (fixes U4-4), so one type has the
+    same colour in Korean and English and whatever the filters; unknown codes follow in sorted order."""
+    order = list(ISSUER_TYPES) + sorted(set(present_codes) - set(ISSUER_TYPES))
+    return {c: look.CHART_COLORS[i % len(look.CHART_COLORS)] for i, c in enumerate(order)}
 
 
 def rating_label(v) -> str:
@@ -106,23 +125,28 @@ if view.empty:
 else:
     name_col = "issuer_name_ko" if current_lang() == "ko" else "issuer_name_en"
     type_lbl = view["issuer_type"].map(lambda v: t_or(f"a_type_{v}", str(v)))
+    code_of = dict(zip(type_lbl, view["issuer_type"].astype(str)))  # shown label -> issuer-type code
     # ---------------- chart (fixes R3-9, R3-10): tenor x representative spread, colour = issuer type, current filters.
-    # altair without .interactive(): no wheel zoom / pan, so the page scroll is not captured by the chart. x fixed 0-30 years
-    # (points outside are clipped). Legend (fixes U1-2 B6): drawn as HTML under the chart, because the chart's own two-column
-    # legend ran off a 390px screen in English; the colours are given explicitly (present types in sorted order -> the theme
-    # palette, as the chart did by default) so the HTML legend matches.
+    # altair without .interactive(): no wheel zoom / pan, so the page scroll is not captured by the chart. x from 0 to
+    # x_axis_end() of the deals shown (fixes U4-4). Legend (fixes U1-2 B6): drawn as HTML under the chart, because the
+    # chart's own two-column legend ran off a 390px screen in English; the colours are given explicitly so the HTML legend
+    # matches. Colours and legend order follow the issuer-type code (keys.ISSUER_TYPES), not the translated label, so
+    # Korean and English show the same colour for the same type in the same order (fixes U4-4).
     st.subheader(t("a_chart_title"))
     basis_lbl = view["rep_spread_basis"].map(lambda v: t_or(f"a_basis_{v}", "" if pd.isna(v) else str(v)))
     chart = pd.DataFrame({"x": view["tenor_years"].astype(float), "y": view["rep_spread_bp"].astype(float),
                           "kind": type_lbl, "who": view[name_col], "issued": ui.date_col(view["issue_date"]),
                           "basis": basis_lbl, "tier": view["sample_tier"].fillna(t("a_na"))}).dropna(subset=["x", "y"])
-    kinds = sorted(chart["kind"].dropna().unique().tolist())
-    colors = {k: look.CHART_COLORS[i % len(look.CHART_COLORS)] for i, k in enumerate(kinds)}
+    by_code = type_colors(view["issuer_type"].dropna().astype(str))
+    rank = {c: i for i, c in enumerate(by_code)}
+    kinds = sorted(chart["kind"].dropna().unique().tolist(), key=lambda k: (rank.get(code_of.get(k), len(rank)), k))
+    colors = {k: by_code.get(code_of.get(k), look.CHART_COLORS[-1]) for k in kinds}
     fig = (
         alt.Chart(chart)
         .mark_circle(size=56, opacity=0.8, clip=True)
         .encode(
-            x=alt.X("x:Q", title=t("a_col_tenor"), scale=alt.Scale(domain=[0, 30], nice=False)),
+            x=alt.X("x:Q", title=t("a_col_tenor"), scale=alt.Scale(domain=[0, x_axis_end(chart["x"])], nice=False),
+                    axis=alt.Axis(tickMinStep=1, format="d")),  # whole years on the axis
             y=alt.Y("y:Q", title=t("a_col_spread")),
             color=alt.Color("kind:N", title=t("a_col_type"), legend=None,
                             scale=alt.Scale(domain=kinds, range=[colors[k] for k in kinds])),
@@ -170,7 +194,7 @@ else:
     st.dataframe(styled, hide_index=True, width="stretch", column_order=shown, column_config={
         **num_right,
         t("a_col_spread"): st.column_config.NumberColumn(format="%.1f"),
-        t("a_col_issuer"): st.column_config.TextColumn(width="medium", pinned=True),
+        t("a_col_issuer"): st.column_config.TextColumn(width=ISSUER_COL_PX, pinned=True),
         t("a_col_ccy"): st.column_config.TextColumn(width="small"),
         t("a_col_tier"): st.column_config.TextColumn(width="small"),
         src: st.column_config.LinkColumn(src, width="small"),

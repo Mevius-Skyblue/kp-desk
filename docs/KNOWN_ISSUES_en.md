@@ -2,6 +2,8 @@
 
 > Model results built from public data; not a price indication and not investment advice. The limits below are disclosed rather than fixed (fixing many of them would reuse an already used test set, or change a pre-registered rule after seeing results). The mapping to internal records is in [Validation](VALIDATION_en.md) section 5. 한국어: [KNOWN_ISSUES_ko.md](KNOWN_ISSUES_ko.md)
 
+> Terms: **N0** = the simple baseline (median of comparable deals).
+
 ## Financial data (sample credit memos and MI dashboard)
 
 **KI-01 Interest expense tagged with company-specific concepts.** The interest-expense rule reads standard XBRL concepts only. When a filing tags the interest expense of its finance-cost note with a company-specific concept, the rule falls back to interest paid from the cash-flow statement. Rows found: DI Dongil FY2024, FY2025 and the 2026 first-half LTM, Hanwha Aerospace FY2023. Only the industry interest-coverage comparison and the credit-scorecard inputs are affected; bond and spread numbers and the DSCR of the sample loan borrowers are not. Not fixed.

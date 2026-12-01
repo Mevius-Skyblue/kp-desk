@@ -11,6 +11,9 @@ from app.lib import data as D
 from app.lib import look
 
 REPO_URL = "https://github.com/Mevius-Skyblue/kp-desk"
+# footer links to the author's other public work (fixes U4-6): the KVI app (link only) and the GitHub profile, no e-mail
+KVI_URL = "https://korea-valuation-insights-nadjarrtmvgmg7kxs9ujyy.streamlit.app/"
+AUTHOR_URL = "https://github.com/Mevius-Skyblue"
 DOCS = {"a_doc_readme": ("README.md", "README_en.md"), "a_doc_method": ("docs/METHODOLOGY_ko.md", "docs/METHODOLOGY_en.md"),
         "a_doc_valid": ("docs/VALIDATION_ko.md", "docs/VALIDATION_en.md"),
         "a_doc_known": ("docs/KNOWN_ISSUES_ko.md", "docs/KNOWN_ISSUES_en.md"),
@@ -111,12 +114,22 @@ def data_error(e: D.DataError) -> None:
 
 
 def footer() -> None:
-    """End of every page: the disclaimer once (small grey text), 'built with' and the public documents (fixes U1-1)."""
+    """End of every page: the disclaimer once (small grey text), 'built with' and the public documents (fixes U1-1), and
+    the author's other project (fixes U4-6). Three lines stacked the same way in both languages (fixes U4-8)."""
     st.divider()
     docs = [look.link(t(k), doc_url(k), cls="") for k in DOCS]
-    right = look.el("span", None, look.txt(t("a_built_with")), *(" · " + d for d in docs))
-    st.markdown(look.el("div", {"class": "kpd-foot"}, look.el("span", None, look.txt(t("a_disclaimer"))), right),
-                unsafe_allow_html=True)
+    built = look.el("span", None, look.txt(t("a_built_with")), *(" · " + d for d in docs))
+    st.markdown(look.el("div", {"class": "kpd-foot"}, look.el("span", None, look.txt(t("a_disclaimer"))), built,
+                        other_projects_line()), unsafe_allow_html=True)
+
+
+def other_projects_line() -> str:
+    """'Also by the author: <KVI app> (...) · <GitHub>' with the two links put into the translated sentence (fixes U4-6).
+    The sentence is escaped first, then its {kvi} / {gh} slots are replaced by the link HTML."""
+    template = look.txt(t("a_foot_other", kvi="{kvi}", gh="{gh}"))
+    html = template.replace("{kvi}", look.link(t("a_foot_kvi"), KVI_URL, cls="")).replace(
+        "{gh}", look.link(t("a_foot_gh"), AUTHOR_URL, cls=""))
+    return look.el("span", None, html)
 
 
 def doc_url(key: str, anchor_key: str | None = None) -> str:

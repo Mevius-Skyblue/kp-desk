@@ -2,6 +2,8 @@
 
 > A model evaluation built from public data; not a price indication and not investment advice. Every number here is copied from a cell of an audit or evaluation report, with the report path and that report's commit (the reports themselves are in the private repository). The numbers of app page ④ (`app/data/scorecard.json`) come from the same cells. Internal stage names (audit numbers etc.) appear in this document only. 한국어: [VALIDATION_ko.md](VALIDATION_ko.md)
 
+> Terms: **N0** = the simple baseline (median of comparable deals), **I4** = the internal model (internal-mode rule that uses ICE indices; values not published), **MasterCheck** = the check cell of a sample workbook (TRUE when every check passes).
+
 ## Summary
 
 | Check | Result | Source (commit) |
@@ -10,7 +12,7 @@
 | Demo-book valuation ↔ hand calculation | 90/90 comparisons matched, engine re-pricing difference 0 | `reports/audit_a3_mtm.md` (633bc23) |
 | One-time holdout evaluation (53 deals) | Public representative output N0. The public rule could not be shown to beat N0 (+1.19, [−4.16, +6.54]) | `reports/p3_holdout.md` (9c119da) |
 | Published sample check (as-of edition) | 10 workbooks with MasterCheck TRUE after a real Excel recalculation, MI workbook ↔ engine comparison of 207 cells with 0 mismatches, one-page summary PDFs 6/6 one page | `reports/r3_outputs_asof.md` (4504348) |
-| Earlier independent output audit (previous edition) | 10 workbooks with MasterCheck TRUE, workbook ↔ engine comparison of 586 cells with 0 mismatches, source-document check 7/7 | `reports/audit_a8_credit.md` (f3782df) |
+| Earlier separate output review (previous edition) | 10 workbooks with MasterCheck TRUE, workbook ↔ engine comparison of 586 cells with 0 mismatches, source-document check 7/7 | `reports/audit_a8_credit.md` (f3782df) |
 
 ## 1. Bond engine (audit A1, QuantLib)
 
@@ -57,7 +59,7 @@ Source: `reports/r1_p3_revision.md` (905d06e).
 
 **Published samples (as-of edition, `samples/`)**: all 10 workbooks regenerated on the as-of date had MasterCheck TRUE after a real Excel recalculation (0 error cells), the MI dashboard workbook ↔ engine comparison of 207 cells found 0 mismatches, one-page summary PDFs 6/6 are one page, forbidden wording 0, ICE scan non-integer hits 0. Source: `reports/r3_outputs_asof.md` (4504348).
 
-**Earlier independent audit (audit A8, previous edition)**: an auditor who did not write the code confirmed 10 regenerated workbooks with MasterCheck TRUE, a workbook ↔ engine comparison of 586 cells with 0 mismatches, and source-document matches 7/7 for the changed financial values. The one minor finding is [Known issues](KNOWN_ISSUES_en.md) KI-01. Source: `reports/audit_a8_credit.md` (f3782df).
+**Earlier separate review (audit A8, previous edition)**: a separate automated reviewer (a sub-agent that did not write the code) confirmed 10 regenerated workbooks with MasterCheck TRUE, a workbook ↔ engine comparison of 586 cells with 0 mismatches, and source-document matches 7/7 for the changed financial values. The one minor finding is [Known issues](KNOWN_ISSUES_en.md) KI-01. Source: `reports/audit_a8_credit.md` (f3782df).
 
 Before going into the public bundle, every sample file went through the forbidden-wording, ICE and absolute-path checks again (public bundle check).
 

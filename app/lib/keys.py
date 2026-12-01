@@ -13,8 +13,8 @@ ISSUER_TYPES = ("sovereign", "policy", "soe", "bank", "card_capital", "fin_other
                 "guaranteed")  # deals of guaranteed issuers (audit A9-2; no type group, so no fair_spread value)
 NATURES = ("senior", "sub_hybrid", "guaranteed", "covered")  # bond_nature codes (config/public.yaml fixes R3-8)
 NATURE_DEFAULT = ("senior",)  # comps table default: senior unsecured only; the user can switch the others on
-TIER_ORDER = ("A", "B", "S", "C")  # public sample tiers (config/public.yaml deals.csv)
-TIER_DEFAULT = ("A", "B", "S")  # comps table default (fixes R3-10): C = estimated currency, switched on by the user
+TIER_ORDER = ("A", "S", "B", "C")  # public sample tiers, shown best data first (fixes U4-3: A -> S -> B -> C, display order only)
+TIER_DEFAULT = ("A", "S", "B")  # comps table default (fixes R3-10): C = estimated currency, switched on by the user
 BUCKETS = (("a_tb_0_3", 0.0, 3.0), ("a_tb_3_5", 3.0, 5.0), ("a_tb_5_7", 5.0, 7.0), ("a_tb_7_10", 7.0, 10.0),
            ("a_tb_10p", 10.0, float("inf")))
 BASES = ("reoffer", "news_final", "coupon")  # rep_spread_basis values (config/p1d.yaml)
@@ -31,5 +31,6 @@ def dynamic_keys() -> list[str]:
     ks += [f"a_basis_{x}" for x in BASES] + [f"a_level_{x}" for x in LEVELS]
     ks += [f"a_sample_lang_{x}" for x in LANGS] + [f"a_iss_{x}" for x in SAMPLE_ISSUERS]
     ks += ["a_sg_memo", "a_sg_memo1p", "a_sg_pitchbook", "a_sg_book", "a_sb_mtm", "a_sb_mi"]  # sample groups (fixes U1-1)
+    ks += [f"a_ed_{x}" for x in LANGS] + ["a_curve_mo", "a_curve_yr"]  # edition marks, curve tenor names (fixes U4-5, U4-8)
     ks += ["a_anchor_bond", "a_anchor_mtm", "a_anchor_model", "a_anchor_out"]  # VALIDATION section anchors
     return ks + list(DOC_KEYS)

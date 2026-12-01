@@ -2,6 +2,8 @@
 
 > Model results built from public data; not a price indication and not investment advice. Numbers are a snapshot on one as-of date (shown at the top of the app and in the first block of every sample). 한국어: [METHODOLOGY_ko.md](METHODOLOGY_ko.md)
 
+> Terms: **N0** = the simple baseline (median of comparable deals), **MasterCheck** = the check cell of a sample workbook (TRUE when every check passes).
+
 ## 1. Data
 
 | Item | Content |

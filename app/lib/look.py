@@ -18,6 +18,7 @@ PASS = "#1F7A4D"
 PASS_SOFT = "#E3F1EA"
 BASELINE = "#9AA3AF"
 INFO = "#5B6472"
+NOTE_GREY = "#4A5361"  # small grey notes, captions, footer, axis ticks (fixes U4-9: 6.0:1 -> 7.8:1 on white)
 LINE = "#CBD2DC"
 LINE_SOFT = "#DDE2E8"
 # ② chart category colours = chartCategoricalColors of docs/ci/streamlit_config.toml (same order). The chart passes them as
@@ -52,7 +53,11 @@ CSS = {
                     "align-items:center", "justify-content:center", "flex:none"],
     ".kpd-big": ["font-size:24px", "font-weight:700", "line-height:1.25", "color:#14181F", "overflow-wrap:anywhere"],
     ".kpd-huge": ["font-size:30px", "font-weight:700", "line-height:1.2", "color:#14181F"],
-    ".kpd-note": ["font-size:12.5px", "line-height:1.55", "color:#5B6472", "margin:0"],
+    ".kpd-note": ["font-size:12.5px", "line-height:1.55", "color:" + NOTE_GREY, "margin:0"],
+    # Streamlit captions (st.caption: theme text colour drawn at opacity 0.6, 4.6:1) get the same darker grey, fully opaque
+    # (fixes U4-9; without opacity:1 the darker colour would be drawn lighter than before)
+    "[data-testid=stCaptionContainer]": ["color:" + NOTE_GREY + "!important", "opacity:1!important"],
+    "[data-testid=stCaptionContainer] p": ["color:" + NOTE_GREY + "!important"],
     ".kpd-text": ["font-size:14px", "line-height:1.6", "color:#3D4654", "margin:0"],
     ".kpd-preview": ["background:#F6F8FB", "border-radius:8px", "height:88px", "display:flex", "align-items:center",
                      "justify-content:center", "margin:10px 0"],
@@ -77,12 +82,14 @@ CSS = {
     ".kpd-r-band": ["position:absolute", "top:20px", "height:16px", "background:#C9D9EC", "border-radius:4px"],
     ".kpd-r-point": ["position:absolute", "top:14px", "width:4px", "height:28px", "margin-left:-2px",
                      "background:" + ACCENT, "border-radius:2px"],
-    ".kpd-r-tick": ["position:absolute", "top:44px", "font-size:12px", "color:#5B6472", "transform:translateX(-50%)",
+    ".kpd-r-tick": ["position:absolute", "top:44px", "font-size:12px", "color:" + NOTE_GREY, "transform:translateX(-50%)",
                     "white-space:nowrap"],
-    ".kpd-r-tick-end": ["position:absolute", "top:44px", "right:0", "font-size:12px", "color:#5B6472",
+    ".kpd-r-tick-end": ["position:absolute", "top:44px", "right:0", "font-size:12px", "color:" + NOTE_GREY,
                         "white-space:nowrap", "transform:translateX(50%)"],
-    ".kpd-foot": ["display:flex", "flex-wrap:wrap", "justify-content:space-between", "gap:8px 16px", "font-size:12.5px",
-                  "color:#5B6472", "padding-top:6px"],
+    # footer (fixes U4-8): three lines stacked the same way in both languages (disclaimer / built with + documents /
+    # other project), so nothing sits side by side and a narrow screen only wraps each line
+    ".kpd-foot": ["display:flex", "flex-direction:column", "align-items:flex-start", "gap:6px", "font-size:12.5px",
+                  "line-height:1.55", "color:" + NOTE_GREY, "padding-top:6px"],
     ".kpd-foot>span>a": ["color:" + ACCENT],
     ".kpd-link": ["font-size:13px", "color:" + ACCENT],
     "[class*=st-key-kpd_card] [data-testid=stPageLink] p": ["color:" + ACCENT, "font-weight:600", "font-size:14px"],
@@ -95,7 +102,18 @@ CSS = {
     ".kpd-dot": ["position:absolute", "width:10px", "height:10px", "box-sizing:border-box", "margin-left:-5px", "margin-top:-5px",
                  "border-radius:50%", "background:#FFFFFF", "border-width:2px", "border-style:solid",
                  "border-color:" + ACCENT, "cursor:default", "z-index:2"],
-    ".kpd-dot:hover": ["background:" + ACCENT],
+    ".kpd-dot:hover,.kpd-dot:focus": ["background:" + ACCENT, "z-index:6", "outline:none"],
+    # hover box of a dot (fixes U4-4): drawn by the page (the browser's own title tooltip is drawn outside the page and did
+    # not show in Cowork's Chrome check); shown on mouse hover, on keyboard focus and on a tap (focus) on a phone
+    ".kpd-tip": ["display:none", "position:absolute", "bottom:14px", "left:50%", "transform:translateX(-50%)",
+                 "background:#14181F", "color:#FFFFFF", "font-size:12px", "line-height:1.45", "font-weight:400",
+                 "padding:6px 9px", "border-radius:6px", "width:max-content", "max-width:220px", "text-align:left", "z-index:10",
+                 "pointer-events:none"],
+    ".kpd-tip>span": ["display:block"],
+    ".kpd-tip>span:first-child": ["font-weight:700"],
+    ".kpd-tip-left": ["left:0", "transform:none"],  # dot near the left end: the box opens to the right
+    ".kpd-tip-right": ["left:auto", "right:0", "transform:none"],  # near the right end: opens to the left
+    ".kpd-dot:hover>.kpd-tip,.kpd-dot:focus>.kpd-tip": ["display:block"],
     ".kpd-tbl-wrap": ["overflow-x:auto", "max-height:460px", "overflow-y:auto"],
     ".kpd-tbl": ["width:100%", "border-collapse:collapse", "font-size:13.5px"],  # no min width: compresses on a phone
     ".kpd-tbl>thead>tr>th": ["text-align:left", "font-weight:500", "color:#4A5361", "padding:8px 6px",
@@ -119,6 +137,12 @@ CSS = {
     "[data-testid=stLayoutWrapper]>[class*=st-key-kpd_card_tile]": ["flex:1"],
     "[class*=st-key-kpd_card_tile]>[data-testid=stElementContainer]:last-child": ["margin-top:auto"],
     "[class*=st-key-kpd_card_tile] [data-testid=stPageLink] a": ["padding-left:0", "margin-left:0"],
+    # ④ sample cards (fixes U4-8): the cards of one row stretch to the tallest one, same mechanism as the home tiles
+    "[data-testid=stHorizontalBlock]:has([class*=st-key-kpd_card_sg])": ["align-items:stretch"],
+    "[data-testid=stColumn]:has([class*=st-key-kpd_card_sg])": ["display:flex", "flex-direction:column"],
+    "[data-testid=stColumn]:has([class*=st-key-kpd_card_sg])>[data-testid=stVerticalBlock]": ["flex:1"],
+    "[data-testid=stLayoutWrapper]:has(>[class*=st-key-kpd_card_sg])": ["flex:1"],
+    "[data-testid=stLayoutWrapper]>[class*=st-key-kpd_card_sg]": ["flex:1"],
     # ② chart legend as HTML (fixes U1-2 B6): two columns like the old chart legend, a long label wraps inside its column on
     # a phone instead of running off the screen
     ".kpd-legend": ["display:grid", "grid-template-columns:repeat(2,minmax(0,max-content))", "column-gap:28px", "row-gap:4px",
@@ -133,7 +157,7 @@ CSS = {
                   "border-radius:12px", "padding:14px", "display:flex", "flex-direction:column", "gap:8px", "min-width:0"],
     ".kpd-stat-v": ["font-size:22px", "font-weight:700", "line-height:1.2", "color:#14181F", "overflow-wrap:anywhere",
                     "font-variant-numeric:tabular-nums"],
-    ".kpd-stat-u": ["font-size:12.5px", "font-weight:500", "color:#5B6472", "margin-top:-4px"],  # unit on its own line
+    ".kpd-stat-u": ["font-size:12.5px", "font-weight:500", "color:" + NOTE_GREY, "margin-top:-4px"],  # unit on its own line
     # ② filter box head: count on the left, reset on the right (fixes U2-1 B)
     ".kpd-count": ["font-size:15px", "font-weight:700", "color:#14181F"],
     # small logo + app name at the top of the sidebar (fixes U3-1 A)
@@ -353,11 +377,16 @@ def dot_lanes(xs: list[float], gap: float = DOT_GAP_PCT) -> list[int]:
     return out
 
 
+TIP_EDGE_PCT = 22.0  # a dot closer than this (% of the axis) to an end opens its hover box towards the middle (fixes U4-4)
+
+
 def range_bar(low: float, high: float, point: float, lo_axis: float, hi_axis: float, end_label: str,
-              dots: list[tuple[float, str]] | None = None) -> str:
-    """Range band (low..high) with the point estimate as a vertical line on a fixed axis lo_axis..hi_axis.
-    Ticks: the axis start, middle and end (end_label carries the unit). dots = [(value, hover text)]: comparable deals as
-    hollow dots on the axis (fixes U1-2 A); the hover text is the title (tooltip) and the accessible name of the dot."""
+              dots: list[tuple[float, str, list[str]]] | None = None) -> str:
+    """Range band (low..high) with the point estimate as a vertical line on the axis lo_axis..hi_axis.
+    Ticks: the axis start, middle and end (end_label carries the unit). dots = [(value, one-line text, box lines)]:
+    comparable deals as hollow dots on the axis (fixes U1-2 A). The one-line text is the dot's accessible name; the box
+    lines are drawn in a small hover box (fixes U4-4: shown on hover / keyboard focus / tap, instead of the browser's own
+    title tooltip, which is drawn outside the page)."""
     span = (hi_axis - lo_axis) or 1.0
 
     def pos(v: float) -> float:
@@ -366,10 +395,13 @@ def range_bar(low: float, high: float, point: float, lo_axis: float, hi_axis: fl
     mid = (lo_axis + hi_axis) / 2.0
     dot_html = []
     if dots:
-        xs = [pos(v) for v, _ in dots]
-        for (v, tip), x, lane in zip(dots, xs, dot_lanes(xs)):
-            dot_html.append(el("span", {"class": "kpd-dot", "title": tip, "role": "img", "aria-label": tip,
-                                        "style": f"left:{x:.2f}%;top:{40 + 2 + lane * LANE_STEP_PX}px"}))
+        xs = [pos(v) for v, _, _ in dots]
+        for (v, tip, lines), x, lane in zip(dots, xs, dot_lanes(xs)):
+            side = "kpd-tip-left" if x < TIP_EDGE_PCT else "kpd-tip-right" if x > 100.0 - TIP_EDGE_PCT else None
+            box = el("span", {"class": "kpd-tip" + (" " + side if side else ""), "aria-hidden": "true"},
+                     *(el("span", None, txt(ln)) for ln in lines))
+            dot_html.append(el("span", {"class": "kpd-dot", "tabindex": "0", "role": "img", "aria-label": tip,
+                                        "style": f"left:{x:.2f}%;top:{40 + 2 + lane * LANE_STEP_PX}px"}, box))
     return el("div", {"class": "kpd-range-dots" if dots else "kpd-range"},
               el("div", {"class": "kpd-r-axis"}),
               el("div", {"class": "kpd-r-band", "style": f"left:{pos(low):.2f}%;width:{max(pos(high) - pos(low), 0.5):.2f}%"}),

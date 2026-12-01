@@ -18,7 +18,23 @@ from app.lib import data as D
 from app.lib import look, ui
 
 SMALL_SAMPLE_N = 3  # 'small sample' below this many comparable deals = pre-registered memo rule DC3 (src/credit/memo.TH)
-AXIS_STEP = 50.0  # range-bar axis rounded out to multiples of 50bp, the same axis for every issuer
+AXIS_STEP = 10.0  # range-bar axis ends rounded outwards to multiples of 10bp (fixes U4-9)
+AXIS_PAD_FRAC, AXIS_PAD_MIN = 0.15, 10.0  # margin on each side: 15% of the span of the values, at least 10bp
+
+
+def axis_bounds(values: list[float]) -> tuple[float, float]:
+    """Range-bar axis for one issuer and tenor (fixes U4-9): the range, the point estimate and the comparable-deal dots
+    all fit, plus a margin on each side, ends rounded outwards to 10bp. The start never goes below 0 unless a value does
+    (then it reaches that value with its margin). Before U4 the axis was fixed over every row (0-200bp), which bunched the
+    band and the dots in the middle."""
+    lo, hi = min(values), max(values)
+    pad = max((hi - lo) * AXIS_PAD_FRAC, AXIS_PAD_MIN)
+    lo_axis = math.floor((lo - pad) / AXIS_STEP) * AXIS_STEP
+    if lo >= 0:
+        lo_axis = max(0.0, lo_axis)
+    hi_axis = math.ceil((hi + pad) / AXIS_STEP) * AXIS_STEP
+    return lo_axis, hi_axis
+
 
 
 st.title(t("a_fair_title"))
@@ -54,13 +70,11 @@ with c2:
     tenor = st.selectbox(t("a_fair_tenor"), options=tenors, key="fair_tenor",
                          format_func=ui.labels(tenors, lambda v: ui.num(v, 0)))
 
-# comparable deals: deal keys of the file joined to deals.csv; every row of the file feeds the common axis
+# comparable deals: deal keys of the file joined to deals.csv (only the selected issuer and tenor are drawn)
 used = pd.DataFrame()
-all_spreads: list[float] = []
 if comps is not None:
     # the file's tenor_years is the fair_spread row key (renamed: deals.csv has its own tenor_years = the deal's tenor)
     joined = comps.rename(columns={"tenor_years": "row_tenor"}).merge(deals, on="deal_key", how="inner")
-    all_spreads = joined["rep_spread_bp"].dropna().astype(float).tolist()
     used = joined[(joined["issuer_id"] == iid) & (joined["row_tenor"] == tenor)]
     used = used.sort_values(["issue_date", "deal_key"], ascending=[False, True], na_position="last", kind="stable")
 
@@ -71,9 +85,6 @@ else:
     r = row.iloc[0]
     n = int(r["n_comps"]) if pd.notna(r["n_comps"]) else 0
     chip = t("a_fair_chip_small" if n < SMALL_SAMPLE_N else "a_fair_chip", n=n)
-    # axis: 0 (or the lowest range / comparable spread) .. the highest, over all rows, rounded out to 50bp (fixes U1-2)
-    lo_axis = min(0.0, math.floor(min([float(fair["low_bp"].min())] + all_spreads) / AXIS_STEP) * AXIS_STEP)
-    hi_axis = max(AXIS_STEP, math.ceil(max([float(fair["high_bp"].max())] + all_spreads) / AXIS_STEP) * AXIS_STEP)
     lvl = r["level"]
     lvl_txt = t(f"a_level_{int(lvl)}") if pd.notna(lvl) and int(lvl) in (1, 2, 3) else t("a_na")
     has_range = pd.notna(r["low_bp"]) and pd.notna(r["high_bp"])
@@ -84,15 +95,24 @@ else:
                          "a_fair_range_txt", low=ui.num(r["low_bp"], 1), high=ui.num(r["high_bp"], 1)))),
                      look.chip(chip))
     recs = used.to_dict("records")
-    dots = [(float(x["rep_spread_bp"]), t("a_fair_dot_tip", issuer=str(x[name_col]), date=ui.date_col([x["issue_date"]])[0],
-                                          v=ui.num(x["rep_spread_bp"], 1)))
-            for x in recs if pd.notna(x["rep_spread_bp"])]
+    dots = []
+    for x in recs:
+        if pd.isna(x["rep_spread_bp"]):
+            continue
+        f = {"issuer": str(x[name_col]), "date": ui.date_col([x["issue_date"]])[0], "tenor": ui.num(x["tenor_years"], 2),
+             "v": ui.num(x["rep_spread_bp"], 1), "src": ui.source_label(x["source_url"])}
+        lines = [f["issuer"], t("a_fair_tip_issued", date=f["date"]), t("a_fair_tip_tenor", v=f["tenor"]),
+                 t("a_fair_tip_spread", v=f["v"]), t("a_fair_tip_source", src=f["src"])]  # hover box (fixes U4-4)
+        dots.append((float(x["rep_spread_bp"]), t("a_fair_dot_tip", **f), lines))
+    if has_range:  # axis of this issuer and tenor only (fixes U4-9)
+        lo_axis, hi_axis = axis_bounds([float(r["low_bp"]), float(r["high_bp"]), float(r["point_bp"])] + [d[0] for d in dots])
     parts = [result]
     if has_range:
         parts += [look.range_bar(float(r["low_bp"]), float(r["high_bp"]), float(r["point_bp"]), lo_axis, hi_axis,
                                  t("a_bp", v=f"{hi_axis:g}"), dots=dots),
                   look.note(t("a_fair_bar_legend_dots" if dots else "a_fair_bar_legend"))]
-    parts.append(look.note(f"{t('a_fair_level')}: {lvl_txt}", cls="kpd-text"))
+    if not recs:  # the comparison group is written once (fixes U4-9): above the comparable-deal table when there is one
+        parts.append(look.note(f"{t('a_fair_level')}: {lvl_txt}", cls="kpd-text"))
     st.markdown(look.card(*parts), unsafe_allow_html=True)
     if recs:  # table of the comparable deals used for this estimate (deals.csv cells only)
         rows = []

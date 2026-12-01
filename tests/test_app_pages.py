@@ -313,8 +313,11 @@ def test_validation_cards_and_links(monkeypatch):
 
 @pytest.mark.parametrize("lang", ["ko", "en"])
 def test_comps_chart_and_number_formats(lang, data_env):
-    """② has one chart (altair, no wheel zoom, x fixed 0-30, legend below); tenor / coupon / yield / spread stay numeric
-    (header sort by value, fixes R3-10); no 'None' / 'nan' text anywhere."""
+    """② has one chart (altair, no wheel zoom, x from 0 to the longest shown tenor rounded up + 1 year, at least 5 (fixes
+    U4-4), legend below); tenor / coupon / yield / spread stay numeric (header sort by value, fixes R3-10); no 'None' /
+    'nan' text anywhere."""
+    import math
+
     import json
 
     from app.i18n import t
@@ -325,7 +328,8 @@ def test_comps_chart_and_number_formats(lang, data_env):
     assert len(charts) == 1
     spec = json.loads(charts[0].proto.spec)
     assert "params" not in spec  # no selection / zoom-pan interaction
-    assert spec["encoding"]["x"]["scale"]["domain"] == [0, 30]
+    xs = [r["x"] for r in _chart_rows(at)]
+    assert spec["encoding"]["x"]["scale"]["domain"] == [0, max(5, math.ceil(max(xs)) + 1)]
     # legend (fixes U1-2 B6): not drawn by the chart but as an HTML list under it, with the chart's own colour range
     assert spec["encoding"]["color"].get("legend", "absent") is None
     rng = spec["encoding"]["color"]["scale"]
@@ -342,6 +346,41 @@ def test_comps_chart_and_number_formats(lang, data_env):
             assert v.strip() == "–" or re.fullmatch(rf"\d+\.\d{{{nd}}}", v.strip()), (col, v)
     text = df.drop(columns=[t("a_col_source", _lang=lang)])
     assert not any(c.strip() in ("None", "nan", "NaN", "<NA>", "NaT") for c in text.map(str).to_numpy().ravel().tolist())
+
+
+def _chart_rows(at, i: int = 0) -> list[dict]:
+    """Rows a Vega-Lite chart sends to the browser (its named Arrow data set)."""
+    import pyarrow as pa
+
+    ds = at.get("vega_lite_chart")[i].proto.datasets[0]
+    return pa.ipc.open_stream(ds.data.data).read_all().to_pandas().to_dict("records")
+
+
+def test_comps_chart_axis_follows_filters_and_colors_by_type(monkeypatch):
+    """U4-4: the x-axis end follows the filtered deals (fixture: 10-year deal -> 11; with the 30-year hybrid on -> 31;
+    only short deals -> the 5-year minimum); one issuer type has the same colour and legend place in Korean and English."""
+    import json
+
+    monkeypatch.setenv("KPD_APP_DATA", str(FIX / "data"))
+    from app.i18n import t
+
+    dom = lambda a: json.loads(a.get("vega_lite_chart")[0].proto.spec)["encoding"]["x"]["scale"]["domain"]  # noqa: E731
+    at = run_page("views/comps.py", "en")
+    assert dom(at) == [0, 11]
+    at.multiselect(key="comps_nature_en").set_value(["senior", "sub_hybrid"]).run()
+    assert dom(at) == [0, 31]
+    at.multiselect(key="comps_nature_en").set_value(["senior"]).run()
+    at.multiselect(key="comps_bucket_en").set_value(["a_tb_0_3"]).run()
+    assert dom(at) == [0, 5]
+    scales = {}
+    for lang in ("ko", "en"):
+        a = run_page("views/comps.py", lang)
+        sc = json.loads(a.get("vega_lite_chart")[0].proto.spec)["encoding"]["color"]["scale"]
+        scales[lang] = sc
+    assert scales["ko"]["range"] == scales["en"]["range"]  # same colours in the same legend order
+    codes = ["policy", "bank", "zz_new_type"]  # fixture default view: types in keys.ISSUER_TYPES order, unknown last
+    assert scales["en"]["domain"] == [t(f"a_type_{c}", _lang="en") if c != "zz_new_type" else c for c in codes]
+    assert scales["ko"]["domain"] == [t(f"a_type_{c}", _lang="ko") if c != "zz_new_type" else c for c in codes]
 
 
 def test_sortable_text_col_dash_and_numeric_order():
@@ -371,7 +410,8 @@ def test_calculator_display_decimals(monkeypatch):
 
 def test_fair_comps_dots_and_table(monkeypatch):
     """③ comparable deals (fixes U1-2 A): one hollow dot and one table row per listed deal, values from deals.csv, blank issue
-    date shown as '–', axis end covers the comparable spreads; EN screen uses English issuer names."""
+    date shown as '–'; the axis covers the range, the point and the dots of this issuer with a margin (fixes U4-9: fixture
+    66.6-122.2 -> 50-140bp); each dot has a hover box (fixes U4-4); EN screen uses English issuer names."""
     monkeypatch.setenv("KPD_APP_DATA", str(FIX / "data"))
     from app.i18n import t
 
@@ -382,12 +422,18 @@ def test_fair_comps_dots_and_table(monkeypatch):
         assert html.count('class="kpd-dot"') == 3
         assert t("a_fair_comps_title", _lang=lang) in html and html.count("<tr>") == 1 + 3
         name = "Fake Issuer F" if lang == "en" else "가상발행사 F"
-        assert t("a_fair_dot_tip", _lang=lang, issuer=name, date="–", v="66.6") in html  # hover text of the dot
+        src = t("a_src_news", _lang=lang)
+        assert t("a_fair_dot_tip", _lang=lang, issuer=name, date="–", tenor="5.00", v="66.6", src=src) in html  # dot name
+        assert html.count('class="kpd-tip') == 3 and "title=" not in html  # page-drawn hover box, no browser tooltip
+        for line in (t("a_fair_tip_issued", _lang=lang, date="–"), t("a_fair_tip_tenor", _lang=lang, v="5.00"),
+                     t("a_fair_tip_spread", _lang=lang, v="66.6"), t("a_fair_tip_source", _lang=lang, src=src)):
+            assert "<span>" + line + "</span>" in html
+        assert html.count(t("a_fair_level", _lang=lang) + ":") == 1  # comparison group written once (fixes U4-9)
         for v in ("111.1", "66.6"):
             assert ">" + v + "<" in html
         # coupon-based spread (fixture deal a2) carries the mark and the note (audit A11-3)
         assert ">99.9" + t("a_fair_coupon_mark", _lang=lang) + "<" in html and t("a_fair_coupon_note", _lang=lang) in html
-        assert t("a_bp", _lang=lang, v="250") in html  # axis end: highest high_bp / comparable spread of the files, up to 50bp
+        assert ">50<" in html and t("a_bp", _lang=lang, v="140") in html  # axis 50..140bp (fixes U4-9)
         assert html.count('href="https://example.com/fake/') == 3  # source badges link to deals.csv source_url
         if lang == "en":
             assert not HANGUL.search(re.sub(r"<[^>]+>", " ", html))
@@ -517,7 +563,7 @@ def test_validation_layout_links_and_notes(monkeypatch):
     assert html.count(">" + t("a_more", _lang="ko") + "<") == 4
     assert 'class="kpd-grid2"' in html
     assert "95%" not in html  # the interval sentence is no longer inside a card
-    assert any("95%" in c.value and "N0" in c.value for c in at.caption)
+    assert any("95%" in c.value and "단순 기준선" in c.value for c in at.caption)  # N0 renamed on screen (fixes U4-2)
 
 
 def test_grid2_never_three_columns():
@@ -665,7 +711,7 @@ def test_comps_filter_box_reset_columns_and_badges(monkeypatch):
     assert len(at.dataframe[0].value) != 4
     at.button(key="comps_reset").click().run()
     assert len(at.dataframe[0].value) == 4
-    assert at.multiselect(key="comps_tier_en").value == ["A", "B", "S"]
+    assert at.multiselect(key="comps_tier_en").value == ["A", "S", "B"]  # display order A -> S -> B -> C (fixes U4-3)
     assert [p.proto.popover.label for p in at.get("popover")][2] == "Sample tier: A +2"
     spec = json.loads(at.get("vega_lite_chart")[0].proto.spec)
     assert [x["title"] for x in spec["encoding"]["tooltip"]] == ["Issuer", "Issue date", "Tenor (years)",
@@ -740,6 +786,7 @@ def test_fair_intro_says_priced():
     from app.i18n import t
 
     assert "가격이 정해진" in t("a_fair_intro", _lang="ko") and "발행된" not in t("a_fair_intro", _lang="ko")
+    assert "가격 결정일 기준" in t("a_fair_comps_note", _lang="ko") and "(by pricing date)" in t("a_fair_comps_note", _lang="en")
     assert "priced in the 18 months" in t("a_fair_intro", _lang="en")
 
 
@@ -871,3 +918,133 @@ def test_phone_tap_target_css():
     head, _, phone = css.partition(look.PHONE_MEDIA + "{")
     assert phone and "min-height:40px" in phone and "min-height:40px" not in head
     assert "[data-testid=stExpandSidebarButton]{min-width:40px;min-height:40px}" in phone
+
+
+# ---------------------------------------------------------------- U4 (config/public.yaml fixes U4-1 ~ U4-9)
+U4_BANNED = ("independently verified", "독립 검증", "N0", "I4", "MasterCheck")  # W1 / W2 words that must not be on screen
+
+
+def test_u4_no_internal_codes_in_screen_strings():
+    """U4-1 / U4-2: no screen string (KO or EN) holds the old honesty wording or an internal code; the README files neither."""
+    import json
+
+    table = json.loads((ROOT / "app" / "i18n_strings.json").read_text(encoding="utf-8"))["strings"]
+    hits = [(k, lang, w) for k, v in table.items() for lang in ("ko", "en") for w in U4_BANNED if w in v[lang]]
+    assert hits == []
+    pub = ROOT / "docs" / "public"
+    ko = (pub / "README.md") if pub.exists() else ROOT / "README.md"
+    for p in (ko, ko.with_name("README_en.md")):
+        text = p.read_text(encoding="utf-8")
+        assert [w for w in U4_BANNED if w in text] == [], p.name
+        assert "**\"What spread" not in text and "**\"이 발행사는" not in text  # W7: no bold question
+
+
+@pytest.mark.parametrize("lang", ["ko", "en"])
+@pytest.mark.parametrize("page", PAGES)
+def test_u4_screens_show_no_internal_codes(page, lang, data_env):
+    """U4-2 on the rendered pages (text, markdown HTML, captions, table headers)."""
+    at = run_page(page, lang)
+    shown = visible_text(at) + " ".join(m.value for m in at.sidebar.markdown)
+    assert [w for w in U4_BANNED if re.search(rf"(?<![A-Za-z0-9]){re.escape(w)}(?![A-Za-z0-9])", shown)] == []
+
+
+@pytest.mark.parametrize("lang", ["ko", "en"])
+def test_u4_footer_lines_and_links(lang, monkeypatch):
+    """U4-1 / U4-6 / U4-8: footer = three stacked lines (disclaimer, built with + documents, other project with the KVI app
+    and GitHub links in a new tab); no e-mail address."""
+    from app.i18n import t
+    from app.lib import ui
+
+    monkeypatch.setenv("KPD_APP_DATA", str(FIX / "data"))
+    at = run_page(PAGES[0], lang)
+    foot = next(m.value for m in at.markdown if 'class="kpd-foot"' in m.value)
+    assert foot.count("<span>") >= 3 and t("a_built_with", _lang=lang) in foot
+    assert f'href="{ui.KVI_URL}" target="_blank"' in foot and f'href="{ui.AUTHOR_URL}" target="_blank"' in foot
+    assert ">" + t("a_foot_kvi", _lang=lang) + "</a>" in foot and ">GitHub</a>" in foot
+    assert "@" not in foot and "{kvi}" not in foot and "{gh}" not in foot
+    assert t("a_built_with", _lang="en") == "Built with Claude Code; results cross-checked by separate automated reviews."
+    from app.lib import look
+
+    assert "flex-direction:column" in ";".join(look.CSS[".kpd-foot"])
+
+
+@pytest.mark.parametrize("lang", ["ko", "en"])
+def test_u4_home_tiles_have_no_numbers(lang, monkeypatch):
+    """U4-5: home card titles without ①-④ (the sidebar menu keeps them)."""
+    monkeypatch.setenv("KPD_APP_DATA", str(FIX / "data"))
+    at = run_page(PAGES[0], lang)
+    tiles = [m.value for m in at.main.markdown if "kpd-preview" in m.value]
+    assert len(tiles) == 4 and not any(re.search("[①②③④]", x) for x in tiles)
+    assert any("①" in p.proto.label for p in at.sidebar.get("page_link"))
+
+
+@pytest.mark.parametrize("lang,first,last", [("ko", "1개월", "30년"), ("en", "1 Mo", "30 Yr")])
+def test_u4_curve_table_names_and_height(lang, first, last, data_env):
+    """U4-8: curve tenor names follow the language (snapshot text untouched) and the table shows every row."""
+    from app.i18n import t
+
+    at = run_page("views/calculator.py", lang)  # fixture and (in the bundle) the real snapshot: both 1 month .. 30 years
+    tbl = at.dataframe[1]
+    names = tbl.value[t("a_curve_tenor", _lang=lang)].tolist()
+    assert names[0] == first and names[-1] == last and "Month" not in " ".join(names)
+    if lang == "en" and "1.5 Mo" in names:  # real snapshot: US Treasury column '1.5 Month' shown as '1.5 Mo'
+        assert names[:3] == ["1 Mo", "1.5 Mo", "2 Mo"]
+    # height is not in the element proto under AppTest: fixed row height + the page's own sizing line (as for the results
+    # table, U2-1 A); the browser check confirms no inner scroll
+    assert tbl.proto.row_height == 35
+    src = (ROOT / "app" / "views" / "calculator.py").read_text(encoding="utf-8")
+    assert "row_height=ROW_PX, height=(len(curve_df) + 1) * ROW_PX + 3)" in src
+
+
+
+def test_u4_cash_flow_ticks(monkeypatch):
+    """U4-9: date ticks once a year on the maturity's month and day (thinned to at most 8), every tick a payment date."""
+    import json
+
+    monkeypatch.setenv("KPD_APP_DATA", str(FIX / "data"))
+    at = run_page("views/calculator.py", "en")
+    for mat in (date(2031, 11, 25), date(2056, 11, 25)):  # 5 years: yearly ticks; 30 years: every 5th year
+        at.date_input(key="calc_maturity").set_value(mat).run()
+        enc = json.loads(at.get("vega_lite_chart")[0].proto.spec)["encoding"]
+        ticks = [date(v["year"], v["month"], v["date"]) for v in enc["x"]["axis"]["values"]]
+        pay = {date.fromisoformat(r["dt"]) for r in _chart_rows(at)}
+        assert ticks and len(ticks) <= 8 and set(ticks) <= pay and ticks[-1] == mat
+        assert all((d.month, d.day) == (mat.month, mat.day) for d in ticks)
+        gaps = {b.year - a.year for a, b in zip(ticks, ticks[1:])}
+        assert len(gaps) <= 1
+
+
+@pytest.mark.parametrize("lang", ["ko", "en"])
+def test_u4_validation_wording_and_edition_marks(lang, monkeypatch):
+    """U4-2 / U4-3 / U4-5: must-pass wording, all check cells passed, all 6 PDFs on one page, MI defined on first use,
+    an edition mark next to every sample card title (open and folded editions)."""
+    from app.i18n import t
+
+    monkeypatch.setenv("KPD_APP_DATA", str(FIX / "data"))
+    monkeypatch.setenv("KPD_APP_SAMPLES", str(FIX / "samples"))
+    at = run_page("views/validation.py", lang)
+    html = " ".join(m.value for m in at.markdown)
+    from app.lib import data as D
+
+    ok, n = (int(x) for x in D.item(D.read_scorecard(), "r3_pdf_1p")["value"].split("/"))
+    assert ok == n and t("a_val_pdf_all", _lang=lang, n=n) in html  # fixture 4/4 -> 'all 4 ...' (snapshot 6/6)
+    assert ("필수 통과" if lang == "ko" else "must-pass") in html
+    assert ("MI(경영 정보) 대시보드" if lang == "ko" else "MI (management information) dashboard") in html
+    titles = re.findall(r'<div class="kpd-gtitle">(.*?)</div>', html)
+    assert len(titles) == 8
+    other = "en" if lang == "ko" else "ko"
+    marks = [re.findall(r'<span class="kpd-b-lang">(KO|EN)</span>', x) for x in titles]
+    assert marks == [[lang.upper()]] * 4 + [[other.upper()]] * 4
+    assert t("a_sg_book", _lang="en") == "Book & MI reports"
+
+
+def test_u4_tier_order_and_bp_spacing():
+    """U4-3: sample tiers shown A -> S -> B -> C; every 'bp' in the screen strings has one space before it."""
+    import json
+
+    from app.lib.keys import TIER_DEFAULT, TIER_ORDER
+
+    assert TIER_ORDER == ("A", "S", "B", "C") and TIER_DEFAULT == ("A", "S", "B")
+    table = json.loads((ROOT / "app" / "i18n_strings.json").read_text(encoding="utf-8"))["strings"]
+    tight = [(k, lang) for k, v in table.items() for lang in ("ko", "en") if re.search(r"[0-9}]bp", v[lang])]
+    assert tight == []

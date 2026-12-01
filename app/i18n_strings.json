@@ -70,8 +70,8 @@
    "en": "KP Desk"
   },
   "a_built_with": {
-   "ko": "Claude Code로 만들었고, 결과는 별도 감사로 독립 검증했습니다.",
-   "en": "Built with Claude Code; results independently verified."
+   "ko": "Claude Code로 만들었고, 결과는 별도 자동 검토로 교차 확인했습니다.",
+   "en": "Built with Claude Code; results cross-checked by separate automated reviews."
   },
   "a_calc_by_price": {
    "ko": "가격을 넣고 수익률 계산",
@@ -82,7 +82,7 @@
    "en": "Enter a yield, get the price"
   },
   "a_calc_conv": {
-   "ko": "관행",
+   "ko": "이자 계산 방식",
    "en": "Convention"
   },
   "a_calc_coupon": {
@@ -122,8 +122,8 @@
    "en": "Inputs"
   },
   "a_calc_intro": {
-   "ko": "고정금리 채권 한 종목의 가격과 위험 지표를 계산합니다. 계산은 검증된 채권 엔진을 그대로 부르며 새 공식은 없습니다.",
-   "en": "Price and risk measures of one fixed-coupon bond. The calculation calls the validated bond engine as is; there is no new formula."
+   "ko": "고정금리 채권 한 종목의 가격과 위험 지표를 계산합니다. QuantLib과 대조한 같은 채권 엔진(256/256 일치)을 씁니다.",
+   "en": "Price and risk measures for one fixed-coupon bond, computed with the same engine that was checked against QuantLib (256/256)."
   },
   "a_calc_issue": {
    "ko": "발행일",
@@ -138,7 +138,7 @@
    "en": "No as-of curve, so no spread was calculated."
   },
   "a_calc_price": {
-   "ko": "깨끗한 가격 (액면 100당)",
+   "ko": "클린 가격 (액면 100당)",
    "en": "Clean price (per 100 face)"
   },
   "a_calc_results": {
@@ -162,7 +162,7 @@
    "en": "Yield (%)"
   },
   "a_card_clean": {
-   "ko": "깨끗한 가격",
+   "ko": "클린 가격",
    "en": "Clean price"
   },
   "a_card_deals_title": {
@@ -334,8 +334,8 @@
    "en": "Deal table"
   },
   "a_comps_tier_note": {
-   "ko": "기본 화면은 표본 등급 A·B·S만 보여 줍니다. C(통화를 추정한 사례, 참고용)는 '표본 등급' 필터에서 켤 수 있습니다.",
-   "en": "By default only sample tiers A, B and S are shown. Tier C (deals whose currency is estimated; for reference) can be switched on in the 'Sample tier' filter."
+   "ko": "기본 화면은 표본 등급 A·S·B만 보여 줍니다. C(통화를 추정한 사례, 참고용)는 '표본 등급' 필터에서 켤 수 있습니다.",
+   "en": "By default only sample tiers A, S and B are shown. Tier C (deals whose currency is estimated; for reference) can be switched on in the 'Sample tier' filter."
   },
   "a_comps_title": {
    "ko": "② 발행 사례 비교표",
@@ -346,12 +346,16 @@
    "en": "EUR (Act/Act ICMA, annual coupon)"
   },
   "a_conv_USD": {
-   "ko": "USD (30/360, 연 2회 이자)",
-   "en": "USD (30/360, semi-annual coupon)"
+   "ko": "USD 회사채 (30/360, 연 2회 이자)",
+   "en": "USD corporate (30/360, semi-annual coupon)"
   },
   "a_conv_UST": {
    "ko": "미국채 방식 (Act/Act ICMA, 연 2회 이자)",
    "en": "US Treasury style (Act/Act ICMA, semi-annual coupon)"
+  },
+  "a_curve_mo": {
+   "ko": "{n}개월",
+   "en": "{n} Mo"
   },
   "a_curve_tenor": {
    "ko": "만기 구분",
@@ -364,6 +368,10 @@
   "a_curve_yield": {
    "ko": "par 수익률 (%)",
    "en": "Par yield (%)"
+  },
+  "a_curve_yr": {
+   "ko": "{n}년",
+   "en": "{n} Yr"
   },
   "a_data_missing": {
    "ko": "데이터 파일을 찾을 수 없습니다: {name}",
@@ -392,6 +400,14 @@
   "a_doc_valid": {
    "ko": "검증 결과 상세",
    "en": "Validation details"
+  },
+  "a_ed_en": {
+   "ko": "EN",
+   "en": "EN"
+  },
+  "a_ed_ko": {
+   "ko": "KO",
+   "en": "KO"
   },
   "a_f_all": {
    "ko": "전체",
@@ -466,8 +482,8 @@
    "en": "Spread (bp)"
   },
   "a_fair_comps_note": {
-   "ko": "비교 묶음: {level}. 기준일 전 18개월은 가격결정일 기준이라, 발행일이 비었거나 기간 경계에 있는 사례도 들어갈 수 있습니다.",
-   "en": "Comparison group: {level}. The 18 months before the as-of date are counted from the pricing date, so deals with a blank issue date or near the window edge can be included."
+   "ko": "비교 묶음: {level}. 기준: 기준일 전 18개월 안에 가격이 정해진 사례(가격 결정일 기준). 발행일이 비어 있거나 기간 경계에 있는 사례도 들어갈 수 있습니다.",
+   "en": "Comparison group: {level}. Window: deals priced in the 18 months before the as-of date (by pricing date). Deals without an issue date, or priced near the window edge, may be included."
   },
   "a_fair_comps_title": {
    "ko": "이 추정에 쓰인 비교 사례",
@@ -482,16 +498,16 @@
    "en": "* Coupon-based spread (no reoffer yield published). The dot and the table show the published value; the estimate uses it minus the coupon-basis correction constant (methodology, section 1)."
   },
   "a_fair_dot_tip": {
-   "ko": "{issuer} · 발행일 {date} · {v} bp",
-   "en": "{issuer} · issued {date} · {v} bp"
+   "ko": "{issuer} · 발행일 {date} · 만기 {tenor}년 · {v} bp · 출처 {src}",
+   "en": "{issuer} · issued {date} · tenor {tenor} years · {v} bp · source {src}"
   },
   "a_fair_est": {
    "ko": "추정 스프레드",
    "en": "Estimated spread"
   },
   "a_fair_intro": {
-   "ko": "공개 모드의 대표 출력(N0 기준선)만 보여 줍니다: 같은 유형·같은 등급 구간에서 기준일 전 18개월 안에 가격이 정해진 사례의 스프레드 중앙값입니다.",
-   "en": "Shows the public mode's representative output only (the N0 baseline): the median spread of deals of the same issuer type and rating bucket priced in the 18 months before the as-of date."
+   "ko": "이 화면은 단순 기준선(비교 사례 중앙값)을 보여 줍니다: 같은 유형·같은 등급 구간에서 기준일 전 18개월 안에 가격이 정해진 사례의 스프레드 중앙값입니다.",
+   "en": "This page shows the simple baseline (median of comparable deals): the median spread of deals of the same issuer type and rating bucket priced in the 18 months before the as-of date."
   },
   "a_fair_issuer": {
    "ko": "발행사",
@@ -506,8 +522,8 @@
    "en": "The model gives no value for this issuer and tenor."
   },
   "a_fair_range_note": {
-   "ko": "범위는 개발 기간 N0 오차의 1·3사분위로 정하므로 모든 발행사에서 폭이 같습니다.",
-   "en": "The range comes from the first and third quartiles of the development-period N0 errors, so its width is the same for every issuer."
+   "ko": "범위는 개발 기간 기준선 오차의 1·3사분위로 정하므로 모든 발행사에서 폭이 같습니다.",
+   "en": "The range comes from the first and third quartiles of the development-period baseline errors, so its width is the same for every issuer."
   },
   "a_fair_range_txt": {
    "ko": "범위 {low} ~ {high} bp",
@@ -518,8 +534,24 @@
    "en": "Tenor (years)"
   },
   "a_fair_tenor_note": {
-   "ko": "N0 기준선은 만기를 쓰지 않으므로 같은 발행사의 만기별 값이 같습니다.",
-   "en": "The N0 baseline does not use the tenor, so one issuer gets the same value at every tenor."
+   "ko": "기준선은 만기를 쓰지 않으므로 같은 발행사의 만기별 값이 같습니다.",
+   "en": "The baseline does not use the tenor, so one issuer gets the same value at every tenor."
+  },
+  "a_fair_tip_issued": {
+   "ko": "발행일 {date}",
+   "en": "Issued {date}"
+  },
+  "a_fair_tip_source": {
+   "ko": "출처 {src}",
+   "en": "Source: {src}"
+  },
+  "a_fair_tip_spread": {
+   "ko": "스프레드 {v} bp",
+   "en": "Spread {v} bp"
+  },
+  "a_fair_tip_tenor": {
+   "ko": "만기 {v}년",
+   "en": "Tenor {v} years"
   },
   "a_fair_title": {
    "ko": "③ 적정 스프레드 범위",
@@ -537,6 +569,18 @@
    "ko": "XLSX",
    "en": "XLSX"
   },
+  "a_foot_gh": {
+   "ko": "GitHub",
+   "en": "GitHub"
+  },
+  "a_foot_kvi": {
+   "ko": "Korea Valuation Insights",
+   "en": "Korea Valuation Insights"
+  },
+  "a_foot_other": {
+   "ko": "같은 작성자의 다른 프로젝트: {kvi}(한국 상장사 가치평가 워크벤치) · {gh}",
+   "en": "Also by the author: {kvi} (Korean listed-company valuation workbench) · {gh}"
+  },
   "a_g_bond_note": {
    "ko": "QuantLib으로 따로 계산해 대조",
    "en": "Checked against a separate QuantLib calculation"
@@ -546,8 +590,8 @@
    "en": "Bond engine"
   },
   "a_g_deals_note": {
-   "ko": "표본 등급 A·B·S·C 중 대표 스프레드가 있는 건만 공개, 건마다 출처 링크",
-   "en": "Only tier A, B, S or C deals with a representative spread are published, each with a source link"
+   "ko": "표본 등급 A·S·B·C 중 대표 스프레드가 있는 건만 공개, 건마다 출처 링크",
+   "en": "Only tier A, S, B or C deals with a representative spread are published, each with a source link"
   },
   "a_g_ho_note": {
    "ko": "나아지지 않은 결과도 그대로 공개",
@@ -562,8 +606,8 @@
    "en": "{n} / {total} matched"
   },
   "a_g_samples_note": {
-   "ko": "여신 품의서, 1쪽 요약, 피치북, 가상 장부, MI",
-   "en": "Credit memo, one-page summary, pitch book, demo book, MI"
+   "ko": "여신 품의서, 1쪽 요약, 피치북, 가상 장부, MI(경영 정보) 대시보드",
+   "en": "Credit memo, one-page summary, pitch book, demo book, MI (management information) dashboard"
   },
   "a_g_samples_title": {
    "ko": "견본",
@@ -574,12 +618,28 @@
    "en": "Evidence at a glance"
   },
   "a_home_intro": {
-   "ko": "공개 자료(DART·SEC EDGAR·미국 재무부, 보도 숫자와 출처 URL)로 정리한 발행 사례로 미국채 대비 스프레드를 계산·비교하고, 그 추정이 실제 발행과 얼마나 맞았는지 함께 보여 줍니다.",
-   "en": "Deals compiled from public data (DART, SEC EDGAR, US Treasury, press-reported numbers with their URLs) to calculate and compare spreads over US Treasuries, shown together with how well the estimates matched actual issues."
+   "ko": "DCM·크레딧 실무자를 위한 도구입니다. 공개 자료(DART·SEC EDGAR 공시, 미국 재무부 금리, 출처 URL이 있는 보도 숫자)로 정리한 발행 사례로 미국채 대비 스프레드를 계산·비교하고, 그 추정이 실제 발행과 얼마나 맞았는지 함께 보여 줍니다.",
+   "en": "For DCM and credit analysts: spreads over US Treasuries for Korean issuers' foreign-currency bonds (KP), built from public data (DART and SEC EDGAR filings, the US Treasury curve, press-reported numbers with links), shown next to how closely the estimates matched actual pricing."
   },
   "a_home_scope": {
    "ko": "이 앱에 없는 것: ICE 지수를 쓰는 내부 모드 값, 일별 갱신, 문서 생성, 대출 화면. 숫자는 모두 기준일 한 날짜의 스냅샷입니다.",
    "en": "Not in this app: internal-mode values that use ICE indices, daily updates, document generation, loan pages. All numbers are a snapshot on one as-of date."
+  },
+  "a_home_t_calc": {
+   "ko": "채권 계산기",
+   "en": "Bond calculator"
+  },
+  "a_home_t_comps": {
+   "ko": "발행 사례 비교표",
+   "en": "Comparable deals"
+  },
+  "a_home_t_fair": {
+   "ko": "적정 스프레드 범위",
+   "en": "Fair spread range"
+  },
+  "a_home_t_valid": {
+   "ko": "검증 결과",
+   "en": "Validation"
   },
   "a_home_title": {
    "ko": "한국 발행사 외화채(KP) 분석 도구",
@@ -690,7 +750,7 @@
    "en": "Accrued interest (per 100 face)"
   },
   "a_res_clean": {
-   "ko": "깨끗한 가격 (액면 100당)",
+   "ko": "클린 가격 (액면 100당)",
    "en": "Clean price (per 100 face)"
   },
   "a_res_convexity": {
@@ -702,8 +762,8 @@
    "en": "Dirty price (per 100 face)"
   },
   "a_res_dv01": {
-   "ko": "DV01 (액면 금액 기준, 수익률 1bp 상승 시 가격 하락액)",
-   "en": "DV01 (for the face amount, price fall for a 1bp yield rise)"
+   "ko": "DV01 (액면 금액 기준, 수익률 1 bp 상승 시 가격 하락액)",
+   "en": "DV01 (for the face amount, price fall for a 1 bp yield rise)"
   },
   "a_res_g": {
    "ko": "G-스프레드 (bp)",
@@ -762,28 +822,28 @@
    "en": "Unseen period (holdout) · {n} deals"
   },
   "a_sc_diff_line": {
-   "ko": "차이 {diff}bp (95% 구간 {ci})",
-   "en": "Difference {diff}bp (95% interval {ci})"
+   "ko": "차이 {diff} bp (95% 구간 {ci})",
+   "en": "Difference {diff} bp (95% interval {ci})"
   },
   "a_sc_median": {
-   "ko": "홀드아웃 기간 N0 오차 중앙값은 {v}bp였습니다: 이 기간에는 예측이 실제보다 높은 쪽이었습니다(오차 = 예측 − 실제).",
-   "en": "The median N0 error in the holdout period was {v}bp: predictions were above the actual spreads in that period (error = prediction − actual)."
+   "ko": "홀드아웃 기간 기준선 오차 중앙값은 {v} bp였습니다: 이 기간에는 예측이 실제보다 높은 쪽이었습니다(오차 = 예측 − 실제).",
+   "en": "The median baseline error in the holdout period was {v} bp: predictions were above the actual spreads in that period (error = prediction − actual)."
   },
   "a_sc_method": {
-   "ko": "판정 기준: 평균 절대 오차가 더 작고, 짝지은 부트스트랩 95% 구간의 상단이 0보다 작을 때만 기준선보다 낫다고 봅니다.",
-   "en": "Rule: a rule beats the baseline only if its mean absolute error is lower and the upper end of the paired-bootstrap 95% interval is below 0."
+   "ko": "판정 기준: 평균 절대 오차가 더 작고, 차이의 짝지은 부트스트랩 95% 구간 상단이 0보다 작을 때만 모델이 기준선보다 낫다고 봅니다.",
+   "en": "Decision rule: a model beats the baseline only if its mean absolute error is lower and the upper end of the paired-bootstrap 95% interval of the difference is below 0."
   },
   "a_sc_summary": {
-   "ko": "규칙을 미리 고정하고, 개발에 쓰지 않은 기간으로 한 번 측정했습니다. 두 기간 모두 단순 기준선과 비슷했습니다(차이의 95% 구간이 0을 포함). 그래서 이 화면은 기준선 N0를 보여 줍니다.",
-   "en": "The rules were fixed in advance and measured once on a period not used in development. In both periods the public model was similar to the simple baseline (the 95% interval of the difference contains 0), so this page shows the N0 baseline."
+   "ko": "규칙을 미리 고정하고, 개발에 쓰지 않은 기간으로 한 번 측정했습니다. 두 기간 모두 공개 모델이 기준선과 비슷했습니다(차이의 95% 구간이 0을 포함). 그래서 이 화면은 기준선을 보여 줍니다.",
+   "en": "The rules were fixed in advance and measured once on a period not used in development. In both periods the public model was similar to the baseline (the 95% interval of the difference contains 0), so this page shows the baseline."
   },
   "a_sc_title": {
    "ko": "이 모델의 성적표 (공개 모드)",
    "en": "This model's scorecard (public mode)"
   },
   "a_sg_book": {
-   "ko": "장부·관리 보고",
-   "en": "Book and management reports"
+   "ko": "장부·MI 보고",
+   "en": "Book & MI reports"
   },
   "a_sg_memo": {
    "ko": "여신 품의서",
@@ -795,7 +855,7 @@
   },
   "a_sg_pitchbook": {
    "ko": "피치북 비교표",
-   "en": "Pitch book comparables"
+   "en": "Pitch book comps"
   },
   "a_similar": {
    "ko": "기준선과 비슷",
@@ -922,28 +982,28 @@
    "en": "years"
   },
   "a_val_bond_body": {
-   "ko": "QuantLib으로 다시 계산한 {total}건(관문 {gate}건 + 참고 {ref}건)이 모두 허용오차 안에 있었고 불일치는 {mismatch}건입니다. 교과서 예제 {tb}개도 공시 정답과 같았습니다.",
-   "en": "All {total} bonds recalculated with QuantLib ({gate} gate + {ref} reference) were within tolerance; mismatches: {mismatch}. The {tb} textbook examples matched their published answers too."
+   "ko": "QuantLib으로 다시 계산한 {total}건(필수 통과 {gate}건 + 참고 {ref}건)이 모두 허용오차 안에 있었고 불일치는 {mismatch}건입니다. 교과서 예제 {tb}개도 공시 정답과 같았습니다.",
+   "en": "All {total} bonds recalculated with QuantLib ({gate} must-pass + {ref} reference cases) were within tolerance; mismatches: {mismatch}. The {tb} textbook examples matched their published answers too."
   },
   "a_val_demo_label": {
    "ko": "가상 장부(실제 보유 아님)",
    "en": "Demo book - not actual holdings"
   },
   "a_val_ho_internal": {
-   "ko": "내부 모드(ICE 지수 사용, 예측값은 공개하지 않고 오차 통계만): 평균 절대 오차 I4 {i4}bp vs N0 {n0}bp, 차이 {diff}bp, 95% 구간 {ci}. 기준은 넘었지만 경계선이며, C 등급을 포함하면 구간이 {ci_c}로 0을 포함합니다.",
-   "en": "Internal mode (uses ICE indices; predictions are not published, only error statistics): mean absolute error I4 {i4}bp vs N0 {n0}bp, difference {diff}bp, 95% interval {ci}. It passes the rule but is borderline; with tier C included the interval is {ci_c} and contains 0."
+   "ko": "내부 모델(ICE 지수 사용, 예측값은 공개하지 않고 오차 통계만): 평균 절대 오차 {i4} bp(기준선 {n0} bp), 차이 {diff} bp, 95% 구간 {ci}. 판정 기준은 넘었지만 경계선이며, C 등급을 포함하면 구간이 {ci_c}로 0을 포함합니다.",
+   "en": "Internal model (uses ICE indices; predictions are not published, only error statistics): mean absolute error {i4} bp (baseline {n0} bp), difference {diff} bp, 95% interval {ci}. It passes the decision rule but is borderline; with tier C included the interval is {ci_c} and contains 0."
   },
   "a_val_ho_public": {
-   "ko": "공개 모드: 대표 출력은 N0 기준선입니다. 개발 기간에 고른 공개 규칙의 평균 절대 오차는 {rule}bp(N0 {n0}bp), 차이 {diff}bp, 95% 구간 {ci} → N0보다 낫다고 할 수 없음.",
-   "en": "Public mode: the representative output is the N0 baseline. The public rule chosen in development had a mean absolute error of {rule}bp (N0 {n0}bp), difference {diff}bp, 95% interval {ci} → not shown to beat N0."
+   "ko": "공개 자료 모델: 이 앱은 단순 기준선(비교 사례 중앙값)을 보여 줍니다. 개발 기간에 고른 공개 규칙의 평균 절대 오차는 {rule} bp(기준선 {n0} bp), 차이 {diff} bp, 95% 구간 {ci} → 기준선보다 낫다고 할 수 없음.",
+   "en": "Public-data model: this app shows the simple baseline (median of comparable deals). The public rule chosen in development had a mean absolute error of {rule} bp (baseline {n0} bp), difference {diff} bp, 95% interval {ci} → not shown to beat the baseline."
   },
   "a_val_ho_scope": {
    "ko": "처음 보는 {n}건을 1회 측정했습니다. 결과를 본 뒤 규칙을 바꾸지 않았습니다.",
    "en": "{n} unseen deals, measured once. The rules were not changed after seeing the results."
   },
   "a_val_intro": {
-   "ko": "무엇을 어떻게 확인했는지 정리했습니다. 숫자는 모두 별도 감사 보고서의 칸에서 가져왔고, 자세한 내용은 검증 문서에 있습니다.",
-   "en": "What was checked and how. Every number is taken from a cell of a separate audit report; details are in the validation document."
+   "ko": "무엇을 어떻게 확인했는지 정리했습니다. 여기 숫자는 모두 별도 감사 보고서에서 가져왔고, 자세한 내용은 검증 문서에 있습니다.",
+   "en": "What was checked and how. Every number here comes from a separate audit report; details are in the validation document."
   },
   "a_val_known": {
    "ko": "알려진 한계 보기",
@@ -958,12 +1018,20 @@
    "en": "A separate hand calculation that does not use the engine code matched in {hand} comparisons. Engine re-pricing difference on the book positions: {engine}."
   },
   "a_val_out_body": {
-   "ko": "공개 견본(기준일 판)의 엑셀 {files}개 모두 실제 Excel 재계산에서 MasterCheck TRUE, MI 대시보드 엑셀 ↔ 엔진 대조 {cells}칸 불일치 {mismatch}, 1쪽 요약 PDF는 {pdf} 모두 1쪽입니다.",
-   "en": "All {files} published sample workbooks (as-of edition) had MasterCheck TRUE after a real Excel recalculation; the MI dashboard workbook ↔ engine comparison of {cells} cells found {mismatch} mismatches; one-page summary PDFs are one page in {pdf}."
+   "ko": "공개 견본(기준일 판)의 엑셀 {files}개는 실제 Excel 재계산에서 검사 칸 모두 통과, MI(경영 정보) 대시보드 엑셀 ↔ 엔진 대조 {cells}칸 불일치 {mismatch}, {pdf}.",
+   "en": "All {files} published sample workbooks (as-of edition) passed all check cells after a real Excel recalculation; the MI (management information) dashboard workbook ↔ engine comparison of {cells} cells found {mismatch} mismatches; {pdf}."
   },
   "a_val_out_prev": {
-   "ko": "앞선 판에 대한 별도 독립 감사: 다시 만든 엑셀 {files}개 MasterCheck TRUE, 엑셀 ↔ 엔진 대조 {cells}칸 불일치 {mismatch}.",
-   "en": "Earlier independent audit of the previous edition: {files} regenerated workbooks with MasterCheck TRUE, workbook ↔ engine comparison of {cells} cells with {mismatch} mismatches."
+   "ko": "앞선 판에 대한 별도 검토: 다시 만든 엑셀 {files}개 검사 칸 모두 통과, 엑셀 ↔ 엔진 대조 {cells}칸 불일치 {mismatch}.",
+   "en": "Earlier separate review of the previous edition: {files} regenerated workbooks with all check cells passed, workbook ↔ engine comparison of {cells} cells with {mismatch} mismatches."
+  },
+  "a_val_pdf_all": {
+   "ko": "1쪽 요약 PDF {n}개 모두 1쪽",
+   "en": "all {n} one-page summary PDFs fit on one page"
+  },
+  "a_val_pdf_some": {
+   "ko": "1쪽 요약 PDF 중 1쪽: {v}",
+   "en": "one-page summary PDFs on one page: {v}"
   },
   "a_val_samples_head": {
    "ko": "견본 내려받기 · {edition}",
